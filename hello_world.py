@@ -29,6 +29,7 @@ wall_sprite = pygame.image.load("website_brick.png")
 
 button_rect = pygame.Rect(SCREEN_WIDTH / 2 - BUTTON_WIDTH / 2, MAZE_HEIGHT + (BOTTOM_BAR_SIZE - BUTTON_HEIGHT) / 2, BUTTON_WIDTH, BUTTON_HEIGHT)
 
+button_already_pressed = False
 
 #get level data
 def generate_level():
@@ -86,6 +87,16 @@ while running:
         # termination handling
         if event.type == pygame.QUIT:
             running = False
+
+    mouse_pos = pygame.mouse.get_pos()
+    if pygame.mouse.get_pressed(num_buttons=3)[0] and button_rect.collidepoint(mouse_pos):
+        if not button_already_pressed:
+            print("generating new maze...")
+            mydata = generate_level()
+            button_already_pressed = True
+    else:
+        button_already_pressed = False
+
 
     #drawing calls
     screen.fill("azure3")
