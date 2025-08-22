@@ -1,6 +1,6 @@
 import pygame
 import randomized_prims as prims
-
+import random
 
 # enum for indices so i can declare vector2s as 2-tuples
 X = 0
@@ -26,10 +26,11 @@ clock = pygame.time.Clock()
 running = True
 
 wall_sprite = pygame.image.load("website_brick.png")
+player_sprite = pygame.image.load("stick_figure.png")
 
 button_rect = pygame.Rect(SCREEN_WIDTH / 2 - BUTTON_WIDTH / 2, MAZE_HEIGHT + (BOTTOM_BAR_SIZE - BUTTON_HEIGHT) / 2, BUTTON_WIDTH, BUTTON_HEIGHT)
-
 button_already_pressed = False
+
 
 #get level data
 def generate_level():
@@ -65,6 +66,11 @@ def generate_level():
 
 mydata = generate_level()
 
+# randomize player starting position
+player_pos = (0, 0)
+while mydata[player_pos[X]][player_pos[Y]]:
+    player_pos = (random.randrange(len(mydata)), random.randrange(len(mydata[0])))
+
 def draw_maze(data):
     rect = wall_sprite.get_rect()
     for i in range(int(SCREEN_WIDTH / TILE_SIZE)):
@@ -81,6 +87,10 @@ def draw_bottom_bar():
     if pygame.font:
         screen.blit(pygame.font.SysFont("cambria", 24).render("Generate new maze", True, "palegreen4"), button_rect)
 
+def draw_player():
+    rect = player_sprite.get_rect()
+    screen.blit(player_sprite, rect.move(player_pos[X] * TILE_SIZE, player_pos[Y] * TILE_SIZE))
+
 ## Main game loop
 while running:
     for event in pygame.event.get():
@@ -93,6 +103,9 @@ while running:
         if not button_already_pressed:
             print("generating new maze...")
             mydata = generate_level()
+            player_pos = (0, 0)
+            while mydata[player_pos[X]][player_pos[Y]]:
+                player_pos = (random.randrange(len(mydata)), random.randrange(len(mydata[0])))
             button_already_pressed = True
     else:
         button_already_pressed = False
@@ -103,6 +116,7 @@ while running:
 
     draw_maze(mydata)
     draw_bottom_bar()
+    draw_player()
 
     pygame.display.flip()
 
