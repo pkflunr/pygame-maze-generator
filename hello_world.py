@@ -17,6 +17,8 @@ SCREEN_HEIGHT = MAZE_HEIGHT + BOTTOM_BAR_SIZE
 BUTTON_WIDTH = 205
 BUTTON_HEIGHT = 28
 
+KEY_REPEAT_DELAY_MS = 500
+
 # pygame setup
 pygame.init()
 pygame.font.init()
@@ -25,12 +27,16 @@ screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
 clock = pygame.time.Clock()
 running = True
 
+pygame.key.set_repeat(KEY_REPEAT_DELAY_MS)
+
 wall_sprite = pygame.image.load("website_brick.png")
 player_sprite = pygame.image.load("stick_figure.png")
 
 button_rect = pygame.Rect(SCREEN_WIDTH / 2 - BUTTON_WIDTH / 2, MAZE_HEIGHT + (BOTTOM_BAR_SIZE - BUTTON_HEIGHT) / 2, BUTTON_WIDTH, BUTTON_HEIGHT)
 button_already_pressed = False
 
+
+pygame.key.set_repeat()
 
 #get level data
 def generate_level():
@@ -71,6 +77,23 @@ player_pos = (0, 0)
 while mydata[player_pos[X]][player_pos[Y]]:
     player_pos = (random.randrange(len(mydata)), random.randrange(len(mydata[0])))
 
+def player_input():
+    global player_pos
+    is_input_pressed = pygame.key.get_pressed()
+    input_direction = (0, 0)
+    if is_input_pressed[pygame.K_a]:
+        input_direction = (input_direction[X] - 1,input_direction[Y])
+    if is_input_pressed[pygame.K_w]:
+        input_direction = (input_direction[X],input_direction[Y] - 1)
+    if is_input_pressed[pygame.K_s]:
+        input_direction = (input_direction[X],input_direction[Y] + 1)
+    if is_input_pressed[pygame.K_d]:
+        input_direction = (input_direction[X] + 1,input_direction[Y])
+    
+    target_pos = (input_direction[X] + player_pos[X],input_direction[Y] + player_pos[Y])
+    if not mydata[target_pos[X]][target_pos[Y]]:
+        player_pos = target_pos
+
 def draw_maze(data):
     rect = wall_sprite.get_rect()
     for i in range(int(SCREEN_WIDTH / TILE_SIZE)):
@@ -110,6 +133,7 @@ while running:
     else:
         button_already_pressed = False
 
+    player_input()
 
     #drawing calls
     screen.fill("azure3")
